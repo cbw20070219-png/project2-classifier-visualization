@@ -57,17 +57,16 @@
 \setlist[enumerate]{itemsep=2pt, topsep=2pt, parsep=0pt}
 \setlist[itemize]{itemsep=1pt, topsep=2pt, parsep=0pt, leftmargin=1.6em}
 
-% 章节标题：深蓝色 + 下划线
+% 章节标题：黑色加粗，编号与标题间留宽间距，无下划线
 \titleformat{\section}
-  {\normalfont\Large\bfseries\color{szuBlue}}
-  {\thesection}{0.6em}{}
-  [\vspace{2pt}{\color{szuBlue}\rule{\linewidth}{0.9pt}}]
-\titlespacing*{\section}{0pt}{11pt plus 2pt minus 2pt}{5pt}
+  {\normalfont\Large\bfseries}
+  {\thesection}{1.4em}{}
+\titlespacing*{\section}{0pt}{16pt plus 3pt minus 2pt}{7pt}
 
-% 段首小标题：深蓝色、行内
+% 段首小标题：黑色加粗、行内
 \titleformat{\paragraph}[runin]
-  {\normalfont\bfseries\color{szuBlue}}{}{0em}{}
-\titlespacing*{\paragraph}{0pt}{0.8ex plus .1ex}{0.6em}
+  {\normalfont\bfseries}{}{0em}{}
+\titlespacing*{\paragraph}{0pt}{0.9ex plus .1ex}{0.8em}
 
 % 深色代码块
 \lstset{
@@ -177,8 +176,8 @@
 \subsection*{四个 TODO 的实现原理与方式}
 
 \todohdr{TODO-A}{\texttt{plot\_regions}：二维决策区域}
-\noindent\textbf{原理：}底色是模型对每个格子的预测，散点是真实标签；两者颜色不一致处即错分样本。预测类别是整数，若当连续量交给 \texttt{contourf}，matplotlib 会在 0 与 1 之间插值出无意义的中间色，因此必须用离散色阶把数轴切成三段。
-\noindent\textbf{方式：}\texttt{levels$=[-0.5,0.5,1.5,2.5]$} 使每个整数落在区间正中；再按类循环 \texttt{scatter}，每次给一个 \texttt{label} 以便自动生成图例。
+\textbf{原理：}底色是模型对每个格子的预测，散点是真实标签；两者颜色不一致处即错分样本。预测类别是整数，若当连续量交给 \texttt{contourf}，matplotlib 会在 0 与 1 之间插值出无意义的中间色，因此必须用离散色阶把数轴切成三段。
+\textbf{方式：}\texttt{levels$=[-0.5,0.5,1.5,2.5]$} 使每个整数落在区间正中；再按类循环 \texttt{scatter}，每次给一个 \texttt{label} 以便自动生成图例。
 \begin{lstlisting}
 ax.contourf(xx, yy, region, levels=[-0.5, .5, 1.5, 2.5],
             cmap=REGION_CMAP)
@@ -186,22 +185,22 @@ for k, name in enumerate(NAMES):
     ax.scatter(X[y == k, 0], X[y == k, 1], s=18,
                c=POINT_C[k], edgecolor="white", label=name)
 \end{lstlisting}
-{\small\textcolor{szuGray}{\textbf{易错：}漏掉 \texttt{levels} 会得到渐变色块；散点用默认色表则与底色对不上，无法比较。}}
+{\small{\textbf{易错：}漏掉 \texttt{levels} 会得到渐变色块；散点用默认色表则与底色对不上，无法比较。}}
 
 \todohdr{TODO-B}{\texttt{plot\_probabilities}：三类概率图层}
-\noindent\textbf{原理：}\texttt{predict\_proba} 每行三个数、和恒为 1，所以三类不是三个独立量，而是同一概率分布摊开的三层。三张图会被放在一起读，只有共用同一组 \texttt{levels}，同一颜色才代表同一概率。
-\noindent\textbf{方式：}\texttt{probabilities[..., k]} 切层；三张传入同一组 $\text{linspace}(0,1,11)$；函数没有 \texttt{fig} 参数，色标通过 \texttt{axes[k].figure} 获取画布。
+\textbf{原理：}\texttt{predict\_proba} 每行三个数、和恒为 1，所以三类不是三个独立量，而是同一概率分布摊开的三层。三张图会被放在一起读，只有共用同一组 \texttt{levels}，同一颜色才代表同一概率。
+\textbf{方式：}\texttt{probabilities[..., k]} 切层；三张传入同一组 $\text{linspace}(0,1,11)$；函数没有 \texttt{fig} 参数，色标通过 \texttt{axes[k].figure} 获取画布。
 \begin{lstlisting}
 levels = np.linspace(0, 1, 11)
 cf = axes[k].contourf(xx, yy, prob[..., k], levels=levels,
                       cmap="viridis", vmin=0, vmax=1)
 axes[k].figure.colorbar(cf, ax=axes[k], label="P")
 \end{lstlisting}
-{\small\textcolor{szuGray}{\textbf{易错：}\texttt{axes} 是三个轴组成的数组，写成 \texttt{axes.contourf} 会报 \texttt{'ndarray' object has no attribute}；色标各自 autoscale 会让三张图不可比。}}
+{\small{\textbf{易错：}\texttt{axes} 是三个轴组成的数组，写成 \texttt{axes.contourf} 会报 \texttt{'ndarray' object has no attribute}；色标各自 autoscale 会让三张图不可比。}}
 
 \todohdr{TODO-C}{\texttt{plot\_boundary\_3d}：三维决策平面}
-\noindent\textbf{原理：}记 $s=w_2x_2+w_3x_3+w_4x_4+b$，则 $q=P(\text{virginica})=\sigma(s)$，而 $q=0.5 \iff s=0$。这是一个关于三个变量的线性方程，解集是空间中的\textbf{一张平面}，所以平面不是画出来的，而是解出来的。
-\noindent\textbf{方式：}固定 $x_2,x_3$，从方程解出 $x_4=-(w_2x_2+w_3x_3+b)/w_4$，再用 \texttt{plot\_surface} 连成曲面。
+\textbf{原理：}记 $s=w_2x_2+w_3x_3+w_4x_4+b$，则 $q=P(\text{virginica})=\sigma(s)$，而 $q=0.5 \iff s=0$。这是一个关于三个变量的线性方程，解集是空间中的\textbf{一张平面}，所以平面不是画出来的，而是解出来的。
+\textbf{方式：}固定 $x_2,x_3$，从方程解出 $x_4=-(w_2x_2+w_3x_3+b)/w_4$，再用 \texttt{plot\_surface} 连成曲面。
 \begin{lstlisting}
 w2, w3, w4 = model.coef_[0]
 b = model.intercept_[0]
@@ -210,11 +209,11 @@ x2g, x3g = np.meshgrid(np.linspace(2.0, 3.8, 14),
 x4g = -(w2 * x2g + w3 * x3g + b) / w4
 ax.plot_surface(x2g, x3g, x4g, alpha=.32, color="#7F8C8D")
 \end{lstlisting}
-{\small\textcolor{szuGray}{\textbf{易错：}该式要求 $w_4\neq0$（本题 $w_4=2.44$）；$x_3$ 取到 6.9 时解出的 $x_4$ 会掉到 $-1$ 附近，平面将飘出数据范围，因此只画在实测 $x_4\in[1.0,2.5]$ 的那一段。}}
+{\small{\textbf{易错：}该式要求 $w_4\neq0$（本题 $w_4=2.44$）；$x_3$ 取到 6.9 时解出的 $x_4$ 会掉到 $-1$ 附近，平面将飘出数据范围，因此只画在实测 $x_4\in[1.0,2.5]$ 的那一段。}}
 
 \todohdr{TODO-D}{\texttt{plot\_probability\_3d}：三维概率体}
-\noindent\textbf{原理：}概率在空间每一点都有值，是一个\textbf{场}而不是一个面，所以没有单一曲面可画；用三维点阵近似，每个探针按概率着色即可。
-\noindent\textbf{方式：}$9\times11\times7=693$ 个探针，\texttt{meshgrid} 用 \texttt{indexing="ij"} 保证三个数组逐点对应；按 \texttt{classes\_} 查列号，固定 $0$--$1$ 色标。
+\textbf{原理：}概率在空间每一点都有值，是一个\textbf{场}而不是一个面，所以没有单一曲面可画；用三维点阵近似，每个探针按概率着色即可。
+\textbf{方式：}$9\times11\times7=693$ 个探针，\texttt{meshgrid} 用 \texttt{indexing="ij"} 保证三个数组逐点对应；按 \texttt{classes\_} 查列号，固定 $0$--$1$ 色标。
 \begin{lstlisting}
 g2, g3, g4 = np.meshgrid(x2v, x3v, x4v, indexing="ij")
 probes = np.c_[g2.ravel(), g3.ravel(), g4.ravel()]
@@ -222,7 +221,7 @@ j = list(model.classes_).index(2)     # virginica column
 q = model.predict_proba(probes)[:, j]
 ax.scatter(*probes.T, c=q, cmap="viridis", vmin=0, vmax=1, marker="s")
 \end{lstlisting}
-{\small\textcolor{szuGray}{\textbf{易错：}该模型只见过两个类，\texttt{classes\_}$=[1,2]$，virginica 在\textbf{第 1 列}而不是第 2 列；照抄 Task 1 的列号会直接越界或把图画反。}}
+{\small{\textbf{易错：}该模型只见过两个类，\texttt{classes\_}$=[1,2]$，virginica 在\textbf{第 1 列}而不是第 2 列；照抄 Task 1 的列号会直接越界或把图画反。}}
 
 \paragraph{运行环境与复现步骤}
 环境为 Windows 11 + Python 3.13.9 + NumPy 2.3.5 + Matplotlib~\cite{mpl} 3.10.6 + scikit-learn 1.7.2，纯 CPU。在仓库根目录执行：
