@@ -4,15 +4,13 @@
 %  编译：XeLaTeX（Overleaf）
 %
 %  ★ 提交前必须做：
-%     1) 封面填：专业、报告人、学号、实验时间、提交时间
+%     1) 封面填：实验时间、提交时间（其余已填）
 %     2) 用 XeLaTeX 编译（不是 pdfLaTeX）
-%     3) 数一下总页数。要求「正文 8 页以内」，本文件含封面与批阅页，
-%        若总页数 > 9，按下面顺序删（都是不影响评分点的内容）：
-%          a. 「程序运行输出」的运行截图缩到 0.60\linewidth
-%          b. 「错分样本」末尾那整段「随机森林的概率图……」
-%          c. 「局限与改进」的第 5 条
-%          d. 「三类概率图层」最后一句
-%        若总页数 <= 8，不用动。
+%     3) 正文（第 1--5 节）控制在 8 页以内。若超了，按下面顺序删：
+%          a. 「程序运行输出」截图缩到 0.55\linewidth
+%          b. 「错分样本」末尾关于随机森林概率图的括号段
+%          c. 「局限与改进」第 5 条
+%          d. TODO-A 的代码块
 % ============================================================
 
 \documentclass[a4paper,12pt]{article}
@@ -38,13 +36,61 @@
 \usepackage{verbatim}
 \usepackage{float}
 
-% 本项目额外需要
+% ----------------------------
+% 排版美化（与项目一同一套）
+% ----------------------------
+\usepackage{xcolor}
 \usepackage{amsmath}
 \usepackage{booktabs}
-\usepackage{subcaption}
+\usepackage{caption}
 \usepackage{enumitem}
-\setlist{nosep}
-\usepackage[hidelinks]{hyperref}   % 支持 \url 与可点击链接
+\usepackage{titlesec}
+\usepackage{indentfirst}
+\usepackage{listings}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{szuBlue}{RGB}{20,60,120}   % 深大蓝
+\definecolor{szuGray}{RGB}{90,90,90}
+
+\captionsetup{font=small, labelfont=bf, labelsep=quad, skip=4pt}
+\setlist[enumerate]{itemsep=2pt, topsep=2pt, parsep=0pt}
+\setlist[itemize]{itemsep=1pt, topsep=2pt, parsep=0pt, leftmargin=1.6em}
+
+% 章节标题：深蓝色 + 下划线
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{szuBlue}}
+  {\thesection}{0.6em}{}
+  [\vspace{2pt}{\color{szuBlue}\rule{\linewidth}{0.9pt}}]
+\titlespacing*{\section}{0pt}{11pt plus 2pt minus 2pt}{5pt}
+
+% 段首小标题：深蓝色、行内
+\titleformat{\paragraph}[runin]
+  {\normalfont\bfseries\color{szuBlue}}{}{0em}{}
+\titlespacing*{\paragraph}{0pt}{0.8ex plus .1ex}{0.6em}
+
+% 深色代码块
+\lstset{
+  basicstyle=\ttfamily\footnotesize\color{white},
+  backgroundcolor=\color{black!85},
+  frame=none, aboveskip=5pt, belowskip=5pt,
+  xleftmargin=6pt, xrightmargin=6pt,
+  columns=fullflexible, keepspaces=true, showstringspaces=false,
+  breaklines=true, breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}
+}
+
+% TODO 小标题：左侧竖条 + 蓝色编号 + 黑色标题
+\newcommand{\todohdr}[2]{%
+  \par\vspace{0.9ex}%
+  \noindent{\color{szuBlue}\rule[-0.28ex]{3pt}{1.35em}}\hspace{0.5em}%
+  {\color{szuBlue}\bfseries\large #1}\hspace{0.7em}{\bfseries\large #2}%
+  \par\vspace{0.45ex}%
+}
+
+\renewcommand{\refname}{参考文献}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{1em}
 
 % ----------------------------
 % 页眉页脚设置
@@ -65,27 +111,28 @@
 \begin{titlepage}
     \centering
     \vspace*{2cm}
-    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 \ 告}}\\[1.5cm]
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 告}}\\[0.45cm]
+    {\color{szuBlue}\rule{12cm}{1.2pt}}\\[1.05cm]
 
     {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{项目名称}}
-\underline{\makebox[8cm][c]{分类器可视化（项目二）}}}\\[0.5cm]
+\underline{\makebox[8cm][c]{\normalsize 分类器可视化（项目二）}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
 \underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
-\underline{\makebox[8cm][c]{}}}\\[0.5cm]
+\underline{\makebox[8cm][c]{\normalsize 人工智能}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{指导教师}}
 \underline{\makebox[8cm][c]{舒婷}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
-\underline{\makebox[3cm][c]{}}
+\underline{\makebox[3cm][c]{\normalsize 陈炳文}}
 \hspace{0.5cm}
 \textbf{学号}
-\underline{\makebox[3cm][c]{}}}\\[0.5cm]
+\underline{\makebox[3cm][c]{\normalsize 2025071080}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{实验时间}}
 \underline{\makebox[8cm][c]{}}}\\[0.5cm]
@@ -105,181 +152,155 @@
 
 \section{Objectives}
 
-本实验的目标不是训练更准的分类器，而是把\textbf{已经训练好的}分类器在特征空间中的判断
-可视化出来，使它可见、可比较、可解释。具体回答三个问题：
+本实验的目标不是训练更准的分类器，而是把\textbf{已经训练好的}分类器在特征空间中的判断可视化出来，使它可见、可比较、可解释。具体回答三个问题：模型把二维特征平面划分成哪几块、这些区域与真实样本是否吻合；在同一份数据与同一个训练/验证切分下，逻辑回归与随机森林的决策区域为什么呈现不同的几何形状；在 versicolor 与 virginica 的重叠带上，$P(\text{virginica})=0.5$ 的分界在三维空间中是什么形状、不确定性又如何分布。
 
-\begin{enumerate}
-    \item 模型把二维特征平面划分成了哪几块？这些区域与真实样本吻合吗？
-    \item 在同一份数据、同一个训练/验证切分下，逻辑回归与随机森林的决策区域
-          为什么呈现出不同的\textbf{几何形状}？
-    \item 在 versicolor 与 virginica 的重叠带上，$P(\text{virginica})=0.5$ 的分界
-          在三维空间中是什么形状，模型的不确定性又是如何分布的？
-\end{enumerate}
+数据为 scikit-learn~\cite{sklearn} 内置的 Iris~\cite{fisher} 共 150 朵、3 个种各 50 朵。只取花瓣长 $x_3$ 与花瓣宽 $x_4$（cm）两个特征，使样本可以画在二维平面上。按随机种子 42 做分层切分，105 朵训练、45 朵留出（每类 35/15）。标准化只在\textbf{训练集}上拟合（均值 3.7848/1.2057，标准差 1.7755/0.7738），再用于验证集与全部探针，避免数据泄漏。探针网格取 $x_3\in[0.6,7.3]$ 的 160 点与 $x_4\in[-0.1,2.8]$ 的 120 点，共 $19\,200$ 个格子，范围恰好包住全部样本。
 
-\begin{sloppypar}
-\noindent 代码仓库：{\footnotesize\url{https://github.com/cbw20070219-png/project2-classifier-visualization}}
-\end{sloppypar}
+代码仓库：\verb|https://github.com/cbw20070219-png/project2-classifier-visualization|，包含源码、依赖清单、指标文件与分步提交记录，已向助教和老师开放访问。
 
 \section{Overview}
 
-\subsection{数据与设置}
+本实验把四个任务统一成“探针—预测—回填”三步：
 
-\begin{itemize}
-    \item \textbf{数据}：Iris 共 150 朵，3 个种各 50 朵。只取花瓣长 $x_3$ 与花瓣宽 $x_4$
-          （单位 cm）两个特征，使样本可以画在二维平面上；标签为 0/1/2。
-    \item \textbf{切分}：分层随机切分，105 朵训练、45 朵留出（每类 35/15），随机种子 42。
-    \item \textbf{标准化}：只在训练集上拟合 \texttt{StandardScaler}
-          （均值 3.7848/1.2057，标准差 1.7755/0.7738），再用于验证集与全部探针，避免数据泄漏。
-    \item \textbf{探针网格}：$x_3\in[0.6,7.3]$ 取 160 点、$x_4\in[-0.1,2.8]$ 取 120 点，
-          共 $19\,200$ 个格子，范围恰好包住全部样本。
-\end{itemize}
+\begin{enumerate}
+    \item[Spot 1]: \textbf{造探针}。用 \texttt{meshgrid} 生成 $160\times120$ 的网格，再 \texttt{np.c\_[xx.ravel(), yy.ravel()]} 展平成 $(19\,200,2)$ 的探针矩阵。探针是\textbf{合成的模型输入}，不是真实观测；
+    \item[Spot 2]: \textbf{预测}。探针先经训练好的 \texttt{StandardScaler} 变换，再交给模型；\texttt{predict\_proba} 返回 $(19\,200,3)$。四个任务的差别只在“取哪个量”：类别、三类概率、解出的 $x_4$、还是三维探针上的概率；
+    \item[Spot 3]: \textbf{回填}。把结果 \texttt{reshape} 回 $120\times160$，用 \texttt{contourf} 着色。格子越密，边界越接近真实；格子越粗，边界越像马赛克。
+\end{enumerate}
 
-\subsection{方法：探针——预测——回填}
-
-一个训练好的分类器是定义在特征空间上的函数，而任何图都只能在有限个点上采样再做插值。
-四个任务共用同一套流程：把网格展平成 $(N,2)$ 的探针矩阵，先标准化，交给模型预测，
-最后把结果 \texttt{reshape} 回 $120\times160$ 再着色。四个任务的差别只在于
-\emph{问什么}、\emph{取哪个量}，如表~\ref{tab:tasks} 所示。
-
-\begin{table}[H]
-\centering
-\small
-\caption{四个任务对应的可视化对象与着色方式}
-\label{tab:tasks}
-\begin{tabular}{@{}llll@{}}
-\toprule
-任务 & 回答的问题 & 取哪个量 & 着色方式 \\
-\midrule
-Task 1a & 平面被分成哪几块 & $\arg\max_k p_k(x)$ & 三类离散色块 \\
-Task 1b & 每一块有多确定 & $p_k(x)$，$k=1,2,3$ & 连续色阶（共用 0--1） \\
-Task 2 & 分界面在哪里 & $s(x)=0$ 的平面 & 半透明曲面 \\
-Task 3 & 概率如何分布 & $p_{\text{virginica}}(x)$ & 三维探针着色 \\
-Task 4 & 边界是怎么学出来的 & 301 个状态的 $\arg\max$ & 逐帧填色 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{环境与复现}
-
-实验在 Python 3.13.9、numpy 2.3.5、matplotlib 3.10.6、scikit-learn 1.7.2 下完成。
-全部结果由仓库根目录的四条命令重跑得到，报告中的每个数字均由 \texttt{evidence.py} 输出：
-
-\begin{verbatim}
-python main.py --completed   # 生成 Task 1-3 的 6 张图
-python task4.py              # 生成 Task 4 的回放图与准确率曲线
-python evidence.py           # 重跑指标，写入 docs/metrics.csv 等
-\end{verbatim}
+因此本实验的本质是：分类器是特征空间上的函数，而任何图都只能在有限个点上采样再做插值。三维的两个任务沿用同一思路，只是把网格换成 $9\times11\times7$ 的三维点阵。
 
 \section{Implementations}
 
-代码分为课程提供的管线与本人实现的可视化两层，职责如表~\ref{tab:code} 所示
-（绘图函数只负责画图，不重新训练、不改动 \texttt{scaler}）。
+只需补全 \texttt{tasks.py} 的四个绘图函数，并新增两个辅助脚本 \texttt{task4.py}（状态回放）与 \texttt{evidence.py}（重跑全部指标）；课程提供的 \texttt{main.py}、\texttt{data/} 与起始骨架未作改动。绘图函数只负责画图，不重新训练、不改动 \texttt{scaler}。
+
+\subsection*{四个 TODO 的实现原理与方式}
+
+\todohdr{TODO-A}{\texttt{plot\_regions}：二维决策区域}
+\noindent\textbf{原理：}底色是模型对每个格子的预测，散点是真实标签；两者颜色不一致处即错分样本。预测类别是整数，若当连续量交给 \texttt{contourf}，matplotlib 会在 0 与 1 之间插值出无意义的中间色，因此必须用离散色阶把数轴切成三段。
+\noindent\textbf{方式：}\texttt{levels$=[-0.5,0.5,1.5,2.5]$} 使每个整数落在区间正中；再按类循环 \texttt{scatter}，每次给一个 \texttt{label} 以便自动生成图例。
+\begin{lstlisting}
+ax.contourf(xx, yy, region, levels=[-0.5, .5, 1.5, 2.5],
+            cmap=REGION_CMAP)
+for k, name in enumerate(NAMES):
+    ax.scatter(X[y == k, 0], X[y == k, 1], s=18,
+               c=POINT_C[k], edgecolor="white", label=name)
+\end{lstlisting}
+{\small\textcolor{szuGray}{\textbf{易错：}漏掉 \texttt{levels} 会得到渐变色块；散点用默认色表则与底色对不上，无法比较。}}
+
+\todohdr{TODO-B}{\texttt{plot\_probabilities}：三类概率图层}
+\noindent\textbf{原理：}\texttt{predict\_proba} 每行三个数、和恒为 1，所以三类不是三个独立量，而是同一概率分布摊开的三层。三张图会被放在一起读，只有共用同一组 \texttt{levels}，同一颜色才代表同一概率。
+\noindent\textbf{方式：}\texttt{probabilities[..., k]} 切层；三张传入同一组 $\text{linspace}(0,1,11)$；函数没有 \texttt{fig} 参数，色标通过 \texttt{axes[k].figure} 获取画布。
+\begin{lstlisting}
+levels = np.linspace(0, 1, 11)
+cf = axes[k].contourf(xx, yy, prob[..., k], levels=levels,
+                      cmap="viridis", vmin=0, vmax=1)
+axes[k].figure.colorbar(cf, ax=axes[k], label="P")
+\end{lstlisting}
+{\small\textcolor{szuGray}{\textbf{易错：}\texttt{axes} 是三个轴组成的数组，写成 \texttt{axes.contourf} 会报 \texttt{'ndarray' object has no attribute}；色标各自 autoscale 会让三张图不可比。}}
+
+\todohdr{TODO-C}{\texttt{plot\_boundary\_3d}：三维决策平面}
+\noindent\textbf{原理：}记 $s=w_2x_2+w_3x_3+w_4x_4+b$，则 $q=P(\text{virginica})=\sigma(s)$，而 $q=0.5 \iff s=0$。这是一个关于三个变量的线性方程，解集是空间中的\textbf{一张平面}，所以平面不是画出来的，而是解出来的。
+\noindent\textbf{方式：}固定 $x_2,x_3$，从方程解出 $x_4=-(w_2x_2+w_3x_3+b)/w_4$，再用 \texttt{plot\_surface} 连成曲面。
+\begin{lstlisting}
+w2, w3, w4 = model.coef_[0]
+b = model.intercept_[0]
+x2g, x3g = np.meshgrid(np.linspace(2.0, 3.8, 14),
+                       np.linspace(4.4, 5.3, 14))
+x4g = -(w2 * x2g + w3 * x3g + b) / w4
+ax.plot_surface(x2g, x3g, x4g, alpha=.32, color="#7F8C8D")
+\end{lstlisting}
+{\small\textcolor{szuGray}{\textbf{易错：}该式要求 $w_4\neq0$（本题 $w_4=2.44$）；$x_3$ 取到 6.9 时解出的 $x_4$ 会掉到 $-1$ 附近，平面将飘出数据范围，因此只画在实测 $x_4\in[1.0,2.5]$ 的那一段。}}
+
+\todohdr{TODO-D}{\texttt{plot\_probability\_3d}：三维概率体}
+\noindent\textbf{原理：}概率在空间每一点都有值，是一个\textbf{场}而不是一个面，所以没有单一曲面可画；用三维点阵近似，每个探针按概率着色即可。
+\noindent\textbf{方式：}$9\times11\times7=693$ 个探针，\texttt{meshgrid} 用 \texttt{indexing="ij"} 保证三个数组逐点对应；按 \texttt{classes\_} 查列号，固定 $0$--$1$ 色标。
+\begin{lstlisting}
+g2, g3, g4 = np.meshgrid(x2v, x3v, x4v, indexing="ij")
+probes = np.c_[g2.ravel(), g3.ravel(), g4.ravel()]
+j = list(model.classes_).index(2)     # virginica column
+q = model.predict_proba(probes)[:, j]
+ax.scatter(*probes.T, c=q, cmap="viridis", vmin=0, vmax=1, marker="s")
+\end{lstlisting}
+{\small\textcolor{szuGray}{\textbf{易错：}该模型只见过两个类，\texttt{classes\_}$=[1,2]$，virginica 在\textbf{第 1 列}而不是第 2 列；照抄 Task 1 的列号会直接越界或把图画反。}}
+
+\paragraph{运行环境与复现步骤}
+环境为 Windows 11 + Python 3.13.9 + NumPy 2.3.5 + Matplotlib~\cite{mpl} 3.10.6 + scikit-learn 1.7.2，纯 CPU。在仓库根目录执行：
+
+{\small
+\begin{verbatim}
+python -m pip install -r requirements.txt
+python main.py --completed
+python task4.py
+python evidence.py
+\end{verbatim}
+}
+
+其中 \texttt{-{}-completed} 在仍有未实现函数时返回非零；\texttt{evidence.py} 重跑表~\ref{tab:acc}、表~\ref{tab:err} 与全部图片，报告中的每个数字都由它输出。
+
+\section{Results}
+
+图~\ref{fig:run} 是 \texttt{python main.py -{}-completed} 的完整输出：两行留出集准确率、六条 \texttt{SAVED}，以及末尾的 \texttt{Unfinished plotting calls: 0}。最后一行为 0 表示四个绘图函数全部实现、没有任何一处抛出 \texttt{NotImplementedError}。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\linewidth]{figs/run_output.png}
+    \caption{程序运行输出。六条 \texttt{SAVED} 对应 Task 1--3 的六张图}
+    \label{fig:run}
+\end{figure}
+
+表~\ref{tab:acc} 汇总两个模型在留出集上的表现，图~\ref{fig:regions} 给出对应的决策区域。
+逻辑回归的边界是斜直线，三个区域由一个楔形分隔；随机森林的边界完全由水平与竖直段组成，是轴对齐的台阶。
+两幅图使用同一份训练集、同一网格与同一坐标范围，因此形状差异只来自模型族本身。
 
 \begin{table}[H]
 \centering
 \small
-\caption{代码结构与职责}
-\label{tab:code}
-\begin{tabular}{@{}lll@{}}
+\caption{两个模型在留出集上的准确率}
+\label{tab:acc}
+\begin{tabular}{@{}l c c c@{}}
 \toprule
-文件 & 来源 & 职责 \\
+模型 & 训练/留出 & 正确数 & 准确率 \\
 \midrule
-\texttt{main.py}     & 课程提供 & 载入数据、切分、标准化、训练两个分类器并调度绘图 \\
-\texttt{tasks.py}    & 本人实现 & 四个绘图函数（Task 1--3）与 Task 4 的 \texttt{draw\_frame} 钩子 \\
-\texttt{task4.py}    & 本人实现 & 回放 301 个保存状态，输出三联图与准确率曲线 \\
-\texttt{evidence.py} & 本人实现 & 重跑全部指标与图，写入 \texttt{docs/} \\
-\texttt{data/}       & 课程提供 & 301 组 $(W,b)$ 与 301 个 epoch 的准确率历史 \\
+LogisticRegression & 105/45 & 41/45 & 91.1\% \\
+RandomForestClassifier & 105/45 & 43/45 & 95.6\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-四处关键实现：
-
-\begin{enumerate}
-    \item \textbf{离散类别必须用离散色阶}。预测类别是整数，若直接交给 \texttt{contourf}，
-          matplotlib 会在 0 与 1 之间插值出无意义的中间色。因此用
-          \texttt{levels$=[-0.5,0.5,1.5,2.5]$} 把数轴切成三段，每个整数落在区间正中。
-    \item \textbf{三张概率图必须共用色标}。三幅子图传入同一组 \texttt{levels}
-          （$\text{linspace}(0,1,11)$），同一颜色才代表同一概率；否则读者无法横向比较。
-    \item \textbf{平面由方程解出，而不是画出来的}。固定 $x_2,x_3$，从
-          $w_2x_2+w_3x_3+w_4x_4+b=0$ 解出
-          $x_4=-(w_2x_2+w_3x_3+b)/w_4$，再用 \texttt{plot\_surface} 连成曲面。
-    \item \textbf{概率列的顺序由 \texttt{classes\_} 决定}。Task 3 的模型只见过两个类，
-          \texttt{classes\_}$=[1,2]$，因此 virginica 位于\textbf{第 1 列}而非第 2 列；
-          用 \texttt{list(classes\_).index(2)} 查列号可以避免写死。
-\end{enumerate}
-
-\section{Results}
-
-\subsection{程序运行输出}
-
-图~\ref{fig:run} 是 \texttt{python main.py --completed} 的完整输出：两行留出集准确率
-（$0.9111$ 与 $0.9556$）、六条 \texttt{SAVED}，以及末尾的
-\texttt{Unfinished plotting calls: 0}。最后一行为 0 表示四个绘图函数全部实现、
-没有任何一处抛出 \texttt{NotImplementedError}，六张图分别写入 \texttt{outputs/}。
-本节其余各小节的图均由这条命令生成。
-
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\linewidth]{figs/run_output.png}
-    \caption{程序运行输出。六条 \texttt{SAVED} 对应 Task 1--3 的六张图，
-             \texttt{Unfinished plotting calls: 0} 表示没有未实现的分支。}
-    \label{fig:run}
-\end{figure}
-
-\subsection{二维决策区域}
-
-图~\ref{fig:regions} 把模型的预测区域（底色）与 150 朵观测样本（散点）叠在一起。
-逻辑回归的边界是斜直线，三个区域由一个楔形分隔；随机森林的边界完全由水平与竖直段组成，
-是轴对齐的台阶。两幅图使用同一份训练集、同一网格与同一坐标范围，
-因此形状差异只来自模型族本身。留出集上的准确率分别为 $41/45=91.1\%$ 与 $43/45=95.6\%$。
-
-\begin{figure}[H]
-    \centering
-    \begin{subfigure}{0.46\linewidth}
+    \begin{subfigure}{0.47\linewidth}
         \includegraphics[width=\linewidth]{figs/logistic_regions.png}
         \caption{Logistic regression, 91.1\%}
         \label{fig:log-reg}
     \end{subfigure}\hfill
-    \begin{subfigure}{0.46\linewidth}
+    \begin{subfigure}{0.47\linewidth}
         \includegraphics[width=\linewidth]{figs/forest_regions.png}
         \caption{Random forest, 95.6\%}
         \label{fig:rf-reg}
     \end{subfigure}
-    \caption{预测区域与观测样本。底色为模型预测，散点为真实标签；两者颜色不一致处即错分样本。}
+    \caption{预测区域（底色）与 150 朵观测样本（散点）；两者颜色不一致处即错分样本}
     \label{fig:regions}
 \end{figure}
 
-\subsection{三类概率图层}
-
-图~\ref{fig:proba} 是同一模型的三个概率层，三幅子图共用 $0$--$1$ 色标。
-任取一点三个概率之和为 1，与区域图一致：例如 $[5.0,1.2]$ 处三个概率为
-$0.013/0.847/0.140$，取最大者得 versicolor。把三层取最大值即得到图~\ref{fig:log-reg} 的划分，
-两种画法互为印证。概率在边界附近变化最剧烈，远离边界很快饱和到 0 或 1。
+图~\ref{fig:proba} 是同一模型的三个概率层，三幅子图共用 $0$--$1$ 色标。任取一点三个概率之和为 1，与区域图一致：例如 $[5.0,1.2]$ 处三个概率为 $0.013/0.847/0.140$，取最大者得 versicolor。把三层取最大值即得到图~\ref{fig:log-reg} 的划分，两种画法互为印证；概率在边界附近变化最剧烈，远离边界很快饱和到 0 或 1。
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.90\linewidth]{figs/logistic_probabilities.png}
-    \caption{逻辑回归的三类概率图层，三幅子图共用 $0$--$1$ 色标。}
+    \includegraphics[width=0.88\linewidth]{figs/logistic_probabilities.png}
+    \caption{逻辑回归的三类概率图层，三幅子图共用 $0$--$1$ 色标}
     \label{fig:proba}
 \end{figure}
 
-\subsection{错分样本}
-
-表~\ref{tab:errors} 列出留出集上的全部 6 个错分样本。其中 5 个样本的两个主要概率都落在
-0.38--0.62 之间，说明错误集中在两类的重叠带内，是"边界上的判决"而非"乱判"。
-例外是 row 106：随机森林给出 $0.821$ 的 versicolor 概率却仍判错，
-比逻辑回归的 $0.573$ 更"自信地错"——轴对齐的方块在边界附近会把整块一起判错。
-
-（随机森林的概率图同样已生成于 \texttt{outputs/forest\_probabilities.png}，
-其色块呈明显的离散台阶，这是 100 棵树投票比例取值的必然结果，正文不再展开。）
+表~\ref{tab:err} 列出留出集上的全部 6 个错分样本。其中 5 个样本的两个主要概率都落在 0.38--0.62 之间，说明错误集中在两类的重叠带内，是“边界上的判决”而非“乱判”。例外是 row 106：随机森林给出 $0.821$ 的 versicolor 概率却仍判错，比逻辑回归的 $0.573$ 更“自信地错”——轴对齐的方块在边界附近会把整块一起判错。
 
 \begin{table}[H]
 \centering
 \small
-\caption{留出集上的全部错分样本（\texttt{docs/misclassified.csv}）}
-\label{tab:errors}
-\begin{tabular}{@{}llcccccc@{}}
+\caption{留出集上的全部错分样本}
+\label{tab:err}
+\begin{tabular}{@{}l c c c c c c c@{}}
 \toprule
 模型 & row & $x_3$ & $x_4$ & 真实 & 预测 & $p_{\text{ver}}$ & $p_{\text{vir}}$ \\
 \midrule
@@ -293,96 +314,67 @@ forest   & 106 & 4.5 & 1.7 & virginica  & versicolor & 0.821 & 0.179 \\
 \end{tabular}
 \end{table}
 
-\subsection{三维决策平面}
-
-对 100 朵非 setosa 花建立二分类模型（原始 cm 单位，未标准化）。若记
-$s=w_2x_2+w_3x_3+w_4x_4+b$，则 $q=P(\text{virginica})=\sigma(s)$，而
-$q=0.5 \iff s=0$，后者是一个关于三个变量的线性方程，其解集是空间中的一张平面。
-估计得到 $w=(-0.607,\ 2.795,\ 2.437)$、$b=-15.980$。
-
-$x_4$ 的系数约为 $x_2$ 的 4 倍，因此平面\textbf{几乎平行于 $x_2$ 轴}：
-萼宽变化 0.4 cm 只让边界移动约 0.05 cm，而花瓣长变化 1 cm 会让边界移动约 1.1 cm。
-在 $(x_2,x_3)=(3.00,5.00)$ 处解得 $x_4=1.5698$ cm，与讲义给出的数值一致，
-可作为实现正确性的验算。
+对 100 朵非 setosa 花建立二分类模型（原始 cm 单位，未标准化），估计得到 $w=(-0.607,\ 2.795,\ 2.437)$、$b=-15.980$。$x_4$ 的系数约为 $x_2$ 的 4 倍，因此平面\textbf{几乎平行于 $x_2$ 轴}：萼宽变化 0.4 cm 只让边界移动约 0.05 cm，而花瓣长变化 1 cm 会让边界移动约 1.1 cm。在 $(x_2,x_3)=(3.00,5.00)$ 处解得 $x_4=1.5698$ cm，与讲义给出的数值一致，可作为实现正确性的验算；平面与点云的关系见图~\ref{fig:plane}。
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.55\linewidth]{figs/boundary_3d.png}
-    \caption{三维决策平面：橙色为 versicolor、绿色为 virginica，半透明面即 $P(\text{virginica})=0.5$。}
+    \includegraphics[width=0.58\linewidth]{figs/boundary_3d.png}
+    \caption{三维决策平面：橙色为 versicolor、绿色为 virginica，半透明面即 $P(\text{virginica})=0.5$}
     \label{fig:plane}
 \end{figure}
 
-\subsection{三维概率体}
-
-在 $9\times11\times7=693$ 个探针上计算 $P(\text{virginica})$ 并按固定 $0$--$1$ 色标着色，
-得到图~\ref{fig:prob3d}。颜色在平面附近过渡最快、远离平面迅速饱和，与 sigmoid 的形状一致。
-由于该模型的 \texttt{classes\_}$=[1,2]$，virginica 对应的是\textbf{第 1 列}，
-这也是本任务最容易出错的地方。
+在 $9\times11\times7=693$ 个探针上计算 $P(\text{virginica})$ 并按固定 $0$--$1$ 色标着色，得到图~\ref{fig:prob3d}。颜色在平面附近过渡最快、远离平面迅速饱和，与 sigmoid 的形状一致；过渡带的宽度由 $\lVert w\rVert$ 决定。
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.55\linewidth]{figs/probability_3d.png}
-    \caption{三维概率体：方块为探针，颜色为 $P(\text{virginica})$；圆点为观测样本。}
+    \includegraphics[width=0.58\linewidth]{figs/probability_3d.png}
+    \caption{三维概率体：方块为探针，颜色为 $P(\text{virginica})$；圆点为观测样本}
     \label{fig:prob3d}
 \end{figure}
 
-\subsection{训练状态回放（Task 4 扩展）}
-
-保存的 301 个状态 $\theta=(W,b)$ 中，$W$ 的形状为 $2\times3$，即两个特征对三个类别的权重。
-回放时花的坐标固定，只有 $\theta$ 在变，因此画面中移动的部分完全来自"学习"。
-epoch 0 时几乎全为一色（训练准确率 26.7\%）；epoch 15 三条边界已经落位（70.5\%/68.9\%）；
-epoch 300 收敛到 97.1\%/91.1\%。
-
-图~\ref{fig:acc} 进一步给出一个结论：\textbf{最好的一帧不是最后一帧}。
-验证准确率在 epoch 125 达到 95.6\%，随后回落，而训练准确率仍上升到 97.1\%；
-两条曲线的差距扩大是典型的过拟合信号。若以泛化为目标，应取 epoch 125 的状态而非 epoch 300。
+保存的 301 个状态 $\theta=(W,b)$ 中 $W$ 的形状为 $2\times3$，即两个特征对三个类别的权重。回放时花的坐标固定，只有 $\theta$ 在变，因此画面中移动的部分完全来自“学习”：epoch 0 时几乎全为一色（训练准确率 26.7\%），epoch 15 三条边界已经落位（70.5\%/68.9\%），epoch 300 收敛到 97.1\%/91.1\%。三个关键帧见图~\ref{fig:replay}。
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.90\linewidth]{figs/replay.png}
-    \caption{回放三个保存状态。花的位置完全不变，只有预测区域在移动。}
+    \includegraphics[width=0.86\linewidth]{figs/replay.png}
+    \caption{回放三个保存状态；花的位置完全不变，只有预测区域在移动}
     \label{fig:replay}
 \end{figure}
+
+图~\ref{fig:acc} 进一步给出一个结论：\textbf{最好的一帧不是最后一帧}。验证准确率在 epoch 125 达到 95.6\%，随后回落，而训练准确率仍上升到 97.1\%；两条曲线的差距扩大是典型的过拟合信号，若以泛化为目标应取 epoch 125 的状态而非 epoch 300。
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.64\linewidth]{figs/replay_accuracy.png}
-    \caption{301 个状态的训练与验证准确率。验证准确率在 epoch 125 见顶，之后回落。}
+    \caption{301 个状态的训练与验证准确率；验证准确率在 epoch 125 见顶，之后回落}
     \label{fig:acc}
 \end{figure}
 
 \section{Discussion}
 
-\subsection{两个模型族的比较}
+\paragraph{两个模型族的差异从哪里来}
+逻辑回归用一组线性得分把空间分开，参数少、边界光滑，但无法表达局部弯曲；随机森林由 100 棵树投票，决策只可能在某个切分阈值处发生跳变，因此边界必然是轴对齐的台阶。这也解释了为什么随机森林少错的 2 朵里有一朵是“自信地错”：轴对齐的方块一旦切到边界附近，会把整块一起判错。不过两朵花的差距不足以判定优劣：45 个样本上准确率的标准误为 $\sqrt{p(1-p)/n}\approx3.8\%$，$2/45\approx4.4\%$ 的差异约在一个标准误以内。更稳妥的结论是：两个模型都抓住了“花瓣尺度越大越可能是 virginica”这一主要结构，差别只在边界能否贴合重叠带的形状。
 
-逻辑回归用一组线性得分把空间分开，参数少、边界光滑，但无法表达局部弯曲；
-随机森林由 100 棵树投票，决策只可能在某个切分阈值处发生跳变，因此边界必然是轴对齐的台阶。
-在本数据上随机森林少错 2 朵（$43/45$ 对 $41/45$）。
+\paragraph{一次真实失败：决策面画到了数据框外面}
+最初把整个 $(x_2,x_3)$ 范围都代入 $x_4=-(w_2x_2+w_3x_3+b)/w_4$，而该式在 $x_3$ 较大时解出负的 $x_4$（$x_3=6.9$ 时约 $-1$），于是平面延伸到 $-1$ 到 $4$ 的范围，变成一张大灰片把点云整个罩住，边界完全看不见。改为只保留 $x_4\in[1.0,2.5]$ 的实测范围后，点与面才同时可读。这个 bug 不报错、不影响任何数值，只在图上表现为“看不到边界”，说明\textbf{可视化里的坐标范围同样是一种建模假设}。
 
-但两朵花的差距不足以判定优劣：45 个样本上准确率的标准误为
-$\sqrt{p(1-p)/n}\approx 3.8\%$，$2/45\approx 4.4\%$ 的差异约在一个标准误以内。
-更稳妥的结论是：两个模型都抓住了"花瓣尺度越大越可能是 virginica"
-这一主要结构，差别在于边界能否贴合重叠带的形状。
+\paragraph{局限与改进}
+\begin{itemize}
+    \item 只用了两个特征，信息量少于四维；加入萼片特征可能改善重叠带的可分性；
+    \item 三维二分类模型用全部 100 朵花训练、没有留出集，其 97.0\% 是\textbf{训练}准确率，不能与二维实验的 91.1\%（留出集）直接比较；
+    \item 图中的每个格子都是合成的探针，是“如果这里有一朵花”的假设输入，不是真实观测；
+    \item 随机森林的 \texttt{predict\_proba} 是投票比例，与逻辑回归的模型概率含义不同，两者数值不应直接比较大小；
+    \item 改进方向：用重复交叉验证代替单次切分以给出置信区间；对重叠带做局部放大；用等值面代替散点表示三维概率体。
+\end{itemize}
 
-\subsection{局限与改进}
+\paragraph{本人贡献与协助}
+课程提供了 \texttt{main.py}、\texttt{data/} 下的 301 个状态与准确率历史以及起始的 \texttt{tasks.py} 骨架；本人完成 \texttt{tasks.py} 中四个绘图函数与 Task 4 钩子、\texttt{task4.py}、\texttt{evidence.py}、仓库 README 与本报告。实现与文档在 AI 编程助手辅助下完成（思路梳理、代码审查、排版），本人逐行核对每一处图形的坐标与数值，并重新运行 \texttt{evidence.py}，报告中的每个数字均可由仓库脚本复现。
 
-\begin{enumerate}
-    \item 只使用了两个特征，信息量少于四维；加入萼片特征可能改善重叠带的可分性。
-    \item 三维二分类模型用全部 100 朵花训练、没有留出集，其 97.0\% 是\textbf{训练}准确率，
-          不能与二维实验的 91.1\%（留出集）直接比较。
-    \item 图中的每个格子都是\textbf{合成的探针}，是"如果这里有一朵花"的假设输入，不是真实观测。
-    \item 随机森林的 \texttt{predict\_proba} 是投票比例，与逻辑回归的模型概率含义不同，
-          两者数值不应直接比较大小。
-    \item 改进方向：用重复交叉验证代替单次切分以给出置信区间；对重叠带做局部放大；
-          用等值面代替散点表示三维概率体。
-\end{enumerate}
-
-\subsection{本人贡献与 AI 使用说明}
-
-课程提供了 \texttt{main.py}、\texttt{data/} 下的 301 个状态与准确率历史以及起始的
-\texttt{tasks.py} 骨架；本人完成 \texttt{tasks.py} 中四个绘图函数与 Task 4 钩子、
-\texttt{task4.py}、\texttt{evidence.py}、仓库 README 与本报告。实现与调试过程中使用了
-AI 编程助手进行思路梳理、代码审查与文字整理，所有数值均由 \texttt{evidence.py} 重新跑出。
+\begin{thebibliography}{9}
+\bibitem{fisher} Fisher R A. The use of multiple measurements in taxonomic problems. Annals of Eugenics, 1936, 7(2): 179--188.
+\bibitem{sklearn} Pedregosa F, Varoquaux G, Gramfort A, et al. Scikit-learn: Machine Learning in Python. Journal of Machine Learning Research, 2011, 12: 2825--2830.
+\bibitem{mpl} Hunter J D. Matplotlib: A 2D Graphics Environment. Computing in Science \& Engineering, 2007, 9(3): 90--95.
+\end{thebibliography}
 
 \newpage
 
